@@ -13,12 +13,10 @@
   },
   "dependencies": {
     "@fontsource/b612": "^6.0.0",
-    "@fontsource/b612-mono": "^6.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/three": "^0.188.0",
-    "playwright": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

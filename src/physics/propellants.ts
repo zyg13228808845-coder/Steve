@@ -50,7 +50,7 @@ export const PROPELLANTS: Record<PropellantId, Propellant> = {
     stoich: 4.0,
     ofRange: [2.2, 4.4],
     lStar: 1.0,
-    coolantH: 1.9e5,
+    coolantH: 2.2e5,
     coolantT: 300,
     table: [
       [2.2, 2700, 16.8, 1.24],

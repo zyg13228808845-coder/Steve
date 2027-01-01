@@ -51,6 +51,8 @@ export class Simulation {
   }
 
   setDesign(design: EngineDesign) {
+    // Hold the throttle fraction through a live redesign so it does not read as a pressure transient.
+    this.gauge *= design.pc / this.design.pc;
     this.design = design;
     this.contour = contour(design);
     this.refresh();
@@ -100,7 +102,7 @@ export class Simulation {
   }
 
   step(dt: number) {
-    const pcTarget = this.design.pc * this.throttle;
+    const target = this.design.pc * this.throttle - this.ambient;
     if (this.active) this.clock += dt;
 
     if (this.phase === 'prestart' && this.clock >= PRESTART_TIME) {
@@ -109,8 +111,8 @@ export class Simulation {
     }
     if (this.firing) {
       const rate = this.phase === 'ramp' ? RAMP_RATE : THROTTLE_RATE;
-      this.gauge += (pcTarget - this.gauge) * (1 - Math.exp(-rate * dt));
-      if (this.phase === 'ramp' && this.gauge > pcTarget * 0.95) {
+      this.gauge += (target - this.gauge) * (1 - Math.exp(-rate * dt));
+      if (this.phase === 'ramp' && this.gauge > target * 0.95) {
         this.phase = 'mainstage';
         this.log('info', '进入主级工况');
       }
@@ -131,7 +133,7 @@ export class Simulation {
 
     this.refresh();
 
-    const steady = throatWall(this.design, this.perf, this.gauge);
+    const steady = throatWall(this.design, this.perf, this.gauge > 0 ? this.pc : 0);
     this.flux = steady.flux;
     this.wall += (steady.temperature - this.wall) * (1 - Math.exp(-dt / WALL_TIME_CONSTANT));
 
