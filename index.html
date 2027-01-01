@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="在浏览器里设计、点火并观察一台液体火箭发动机：喷管、喷焰和推力都由气体动力学实时计算。" />
+    <meta name="theme-color" content="#17181a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>虚拟火箭发动机试车台</title>
+  </head>
+  <body>
+    <div class="bench">
+      <aside class="panel config" aria-label="发动机设计">
+        <header class="brand">
+          <h1>虚拟火箭发动机</h1>
+          <p>液体发动机试车台</p>
+        </header>
+        <section>
+          <h2>参考型号</h2>
+          <div id="presets" class="presets" role="group" aria-label="参考型号"></div>
+        </section>
+        <section>
+          <h2>推进剂</h2>
+          <div id="propellant" class="segmented" role="group" aria-label="推进剂"></div>
+          <h2>循环方式</h2>
+          <div id="cycle" class="segmented" role="group" aria-label="循环方式"></div>
+        </section>
+        <section id="sliders" aria-label="设计参数"></section>
+        <section>
+          <h2>几何结果</h2>
+          <dl id="geometry" class="facts"></dl>
+        </section>
+      </aside>
+
+      <main class="stage">
+        <div class="viewport">
+          <canvas id="scene" aria-label="发动机三维视图，拖动可旋转，滚轮可缩放"></canvas>
+          <ol id="sequence" class="sequence" aria-label="试车阶段"></ol>
+          <div class="tools">
+            <button id="cutaway" class="tool" aria-pressed="false" title="快捷键 C">剖视</button>
+            <button id="reset" class="tool">复位视角</button>
+            <button id="sound" class="tool" aria-pressed="true" title="快捷键 M">声音</button>
+          </div>
+          <div id="legend" class="legend" hidden>
+            <span id="legend-min"></span><i id="legend-bar"></i><span id="legend-max"></span>
+          </div>
+          <p class="grid-note" id="grid-note">地面网格 1 m</p>
+          <p id="fallback" class="fallback" hidden>这台设备无法启用 WebGL，三维视图不可用。仿真和图表仍可正常使用。</p>
+        </div>
+
+        <div class="controls">
+          <button id="fire" class="fire" title="快捷键 空格">点火</button>
+          <div class="control">
+            <label for="throttle">推力节流</label><output id="throttle-out" for="throttle"></output>
+            <input id="throttle" type="range" min="20" max="110" step="1" value="100" />
+          </div>
+          <div class="control">
+            <label for="altitude">环境高度</label><output id="altitude-out" for="altitude"></output>
+            <input id="altitude" type="range" min="0" max="1000" step="1" value="0" />
+          </div>
+          <button id="climb" class="tool climb" aria-pressed="false">模拟爬升</button>
+        </div>
+
+        <div class="charts">
+          <figure>
+            <figcaption>
+              <span>试车曲线</span>
+              <span class="key"><i style="--c: var(--flame)"></i>推力 <i style="--c: var(--steel)"></i>室压</span>
+            </figcaption>
+            <div class="plot"><canvas id="chart-time" role="img" aria-label="推力与室压随时间变化"></canvas></div>
+          </figure>
+          <figure>
+            <figcaption>
+              <span>沿轴分布</span>
+              <div id="field" class="segmented small" role="group" aria-label="显示的物理量"></div>
+            </figcaption>
+            <div class="plot"><canvas id="chart-axial" role="img" aria-label="燃气参数沿喷管轴线的分布"></canvas></div>
+          </figure>
+          <figure>
+            <figcaption>
+              <span>比冲与高度</span>
+              <span class="key"><i style="--c: var(--flame)"></i>当前喷管 <i class="dash" style="--c: var(--muted)"></i>理想可调</span>
+            </figcaption>
+            <div class="plot"><canvas id="chart-altitude" role="img" aria-label="比冲随高度变化"></canvas></div>
+          </figure>
+        </div>
+      </main>
+
+      <aside class="panel telemetry" aria-label="遥测">
+        <section class="thrust">
+          <h2>推力</h2>
+          <p class="big"><b id="thrust">0</b><span>kN</span></p>
+          <p class="sub" id="thrust-sub"></p>
+        </section>
+        <section>
+          <table>
+            <thead>
+              <tr><th scope="col">参数</th><th scope="col">当前</th><th scope="col">额定</th></tr>
+            </thead>
+            <tbody id="readings"></tbody>
+          </table>
+        </section>
+        <section>
+          <h2>喉部壁温</h2>
+          <div class="gauge" id="wall-gauge"><i></i><b></b></div>
+          <p class="gauge-text"><span id="wall"></span><span id="wall-limit"></span></p>
+        </section>
+        <section>
+          <h2>喷流状态</h2>
+          <p class="state" id="state-name"></p>
+          <p class="explain" id="state-text"></p>
+          <ul id="advice" class="advice"></ul>
+        </section>
+        <section>
+          <h2>本次试车</h2>
+          <dl id="totals" class="facts"></dl>
+          <ol id="log" class="log" aria-live="polite"></ol>
+        </section>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
